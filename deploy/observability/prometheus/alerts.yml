@@ -1,0 +1,46 @@
+groups:
+  - name: autostream-slo-alerts
+    rules:
+      # RNF-03: End-to-End telemetry latency p99 < 250ms
+      - alert: AutoStreamTelemetryLatencyP99High
+        expr: histogram_quantile(0.99, sum(rate(autostream_telemetry_e2e_latency_seconds_bucket[2m])) by (le)) > 0.25
+        for: 1m
+        labels:
+          severity: critical
+          requirement: RNF-03
+        annotations:
+          summary: "Telemetry E2E p99 latency above 250ms SLO"
+          description: "End-to-end latency from vehicle publish to Redis Shadow State exceeded 250ms (current: {{ $value | humanizeDuration }})."
+
+      # RNF-04: Consumer lag accumulation on Kafka
+      - alert: AutoStreamKafkaConsumerLagHigh
+        expr: sum by (service, topic) (autostream_kafka_consumer_lag) > 1000
+        for: 2m
+        labels:
+          severity: warning
+          requirement: RNF-04
+        annotations:
+          summary: "Kafka consumer lag accumulating on {{ $labels.service }}"
+          description: "Service {{ $labels.service }} on topic {{ $labels.topic }} has lag {{ $value }} messages."
+
+      # RF-10: Spike in CRITICAL OBD-II DTC alerts
+      - alert: AutoStreamCriticalDTCSpike
+        expr: sum(increase(autostream_dtc_alerts_total{severity="CRITICAL"}[5m])) > 20
+        for: 30s
+        labels:
+          severity: critical
+          requirement: RF-10
+        annotations:
+          summary: "Elevated rate of CRITICAL OBD-II DTC alerts across fleet"
+          description: "{{ $value }} critical DTC faults were triaged in the last 5 minutes."
+
+      # RF-01: Fleet connectivity drop
+      - alert: AutoStreamFleetConnectivityDrop
+        expr: autostream_sim_vehicles_connected < 450
+        for: 2m
+        labels:
+          severity: warning
+          requirement: RF-01
+        annotations:
+          summary: "Connected virtual TCU fleet below 90% capacity"
+          description: "Only {{ $value }} vehicles are currently connected to EMQX over mTLS."

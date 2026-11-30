@@ -1,0 +1,54 @@
+namespace: autostream
+
+serviceAccount:
+  name: autostream-workload
+  irsaRoleArn: ""
+
+image:
+  repositoryPrefix: ghcr.io/autostream
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+infrastructure:
+  mqttBrokerUrl: "tls://emqx.autostream.svc.cluster.local:8883"
+  mqttTlsServerName: "emqx"
+  kafkaBrokers: "kafka.autostream.svc.cluster.local:9092"
+  redisAddr: "redis.autostream.svc.cluster.local:6379"
+  timescaleDsn: "postgres://autostream:autostream@timescaledb.autostream.svc.cluster.local:5432/autostream?sslmode=disable"
+  otlpEndpoint: "jaeger.autostream.svc.cluster.local:4317"
+
+services:
+  twinEngine:
+    replicas: 2
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+
+  telemetryProcessor:
+    replicas: 2
+    batchSize: 500
+    flushInterval: "1s"
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+
+  apiGateway:
+    replicas: 2
+    commandTtl: "30s"
+    httpNodePort: 30080
+    grpcNodePort: 30090
+    resources:
+      requests:
+        cpu: 200m
+        memory: 192Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
