@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package autostream.v1;
+
+option go_package = "github.com/autostream/autostream/gen/go/autostream/v1;autostreamv1";
+
+import "google/protobuf/timestamp.proto";
+
+// VehicleTelemetry represents standardized COVESA VSS telemetry signals
+// published from each connected vehicle (TCU) over MQTT v5 + mTLS.
+// Binary Protobuf serialization is strictly enforced (RNF-02).
+message VehicleTelemetry {
+  string vin = 1;
+  google.protobuf.Timestamp timestamp = 2;
+
+  // COVESA VSS Mapped Signals
+  float speed_kmh = 3;                      // Vehicle.Speed
+  float battery_soc_percent = 4;            // Vehicle.Powertrain.TractionBattery.StateOfCharge.Current
+  Location current_location = 5;            // Vehicle.CurrentLocation
+  bool driver_door_locked = 6;              // Vehicle.Cabin.Door.Row1.DriverSide.IsLocked
+  repeated string dtc_list = 7;             // Vehicle.OBD.DTCList
+}
+
+// Location maps Vehicle.CurrentLocation.Latitude and Longitude.
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+// VehicleCommand represents an idempotent remote command dispatched from
+// the cloud API Gateway to vehicles/{vin}/commands with QoS 1 and 30s TTL.
+message VehicleCommand {
+  string command_id = 1;
+  string vin = 2;
+  string action = 3; // e.g. "LOCK_DOORS", "UNLOCK_DOORS"
+  google.protobuf.Timestamp issued_at = 4;
+}
+
+// VehicleCommandAck represents the binary Protobuf acknowledgment published
+// by the vehicle to vehicles/{vin}/acks upon executing a remote command (RF-04, RNF-02).
+message VehicleCommandAck {
+  string command_id = 1;
+  string vin = 2;
+  string action = 3;
+  CommandExecutionStatus status = 4;
+  string message = 5;
+  bool driver_door_locked = 6;
+  google.protobuf.Timestamp executed_at = 7;
+}
+
+enum CommandExecutionStatus {
+  COMMAND_EXECUTION_STATUS_UNSPECIFIED = 0;
+  COMMAND_EXECUTION_STATUS_EXECUTED = 1;
+  COMMAND_EXECUTION_STATUS_FAILED = 2;
+  COMMAND_EXECUTION_STATUS_REJECTED = 3;
+}

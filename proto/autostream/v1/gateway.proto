@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package autostream.v1;
+
+option go_package = "github.com/autostream/autostream/gen/go/autostream/v1;autostreamv1";
+
+import "google/protobuf/timestamp.proto";
+import "autostream/v1/telemetry.proto";
+
+// VehicleGatewayService exposes gRPC endpoints mirroring the REST API Gateway
+// for low-latency internal consumers and fleet management services.
+service VehicleGatewayService {
+  rpc GetVehicleState(GetVehicleStateRequest) returns (VehicleStateResponse);
+  rpc SendVehicleCommand(SendVehicleCommandRequest) returns (CommandStatusResponse);
+  rpc GetCommandStatus(GetCommandStatusRequest) returns (CommandStatusResponse);
+}
+
+message GetVehicleStateRequest {
+  string vin = 1;
+}
+
+message VehicleStateResponse {
+  string vin = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  google.protobuf.Timestamp updated_at = 3;
+  float speed_kmh = 4;
+  float battery_soc_percent = 5;
+  Location current_location = 6;
+  bool driver_door_locked = 7;
+  repeated string dtc_list = 8;
+  double ingest_latency_ms = 9;
+}
+
+message SendVehicleCommandRequest {
+  string vin = 1;
+  string command_id = 2;
+  string action = 3;
+}
+
+message GetCommandStatusRequest {
+  string vin = 1;
+  string command_id = 2;
+}
+
+message CommandStatusResponse {
+  string command_id = 1;
+  string vin = 2;
+  string action = 3;
+  string status = 4; // PENDING, DELIVERED, EXECUTED, EXPIRED, FAILED
+  string message = 5;
+  string trace_id = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp delivered_at = 8;
+  google.protobuf.Timestamp executed_at = 9;
+  google.protobuf.Timestamp expires_at = 10;
+}
