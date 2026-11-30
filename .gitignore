@@ -1,0 +1,31 @@
+# Binaries & build outputs
+/bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+
+# Generated local PKI certificates & private keys (never commit private keys!)
+certs/
+*.key
+*.pem
+*.crt
+*.srl
+*.csr
+
+# Terraform local state & caches
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+terraform.tfvars
+
+# Local runtime data & IDE files
+.env
+.vscode/
+.idea/
+*.log
+tmp/
