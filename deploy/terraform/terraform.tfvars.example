@@ -1,0 +1,20 @@
+project_name = "autostream"
+environment  = "prod"
+aws_region   = "sa-east-1"
+vpc_cidr     = "10.42.0.0/16"
+
+availability_zones = [
+  "sa-east-1a",
+  "sa-east-1b",
+  "sa-east-1c"
+]
+
+# Restrict to carrier APN / cellular gateway CIDRs in production
+vehicle_ingress_cidrs = ["0.0.0.0/0"]
+
+eks_kubernetes_version   = "1.31"
+eks_node_instance_types  = ["m6i.large"]
+msk_kafka_version        = "3.7.x"
+msk_broker_instance_type = "kafka.m7g.large"
+redis_node_type          = "cache.r7g.large"
+enable_private_ca        = false
